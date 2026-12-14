@@ -1,5 +1,7 @@
 # Third Party
 
+Unless a file says otherwise, original keshOS project code is licensed under GPL-3.0-or-later; see [LICENSE](../LICENSE). keshOS is based on ZenOS, and its original MIT license and `Copyright (c) 2026 Rishies2010` notice are preserved in [LICENSES/ZenOS-MIT.txt](../LICENSES/ZenOS-MIT.txt). Third-party components retain their respective licenses and attribution.
+
 ## Kernel Level:
 
 - [Limine](https://codeberg.org/Limine/Limine) — Bootloader

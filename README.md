@@ -84,6 +84,6 @@ See [docs/PROJECT-STATUS.md](docs/PROJECT-STATUS.md) for the verification detail
 
 ## Credits and licensing
 
-keshOS Cookie retains the MIT license and original ZenOS copyright and authorship. The project is maintained by Danila_Dev13 at SneakDeak Technologies and incorporates work from Rishies2010 and other upstream projects.
+Unless a file says otherwise, original keshOS project code is licensed under GPL-3.0-or-later. keshOS is based on ZenOS; its original MIT license and the `Copyright (c) 2026 Rishies2010` notice are preserved in [LICENSES/ZenOS-MIT.txt](LICENSES/ZenOS-MIT.txt). Third-party components retain their own licenses.
 
-See [LICENSE](LICENSE) and [docs/CREDITS.md](docs/CREDITS.md) for license and attribution details.
+The project is maintained by Danila_Dev13 at SneakDeak Technologies. See [LICENSE](LICENSE), [LICENSES/ZenOS-MIT.txt](LICENSES/ZenOS-MIT.txt) and [docs/CREDITS.md](docs/CREDITS.md) for license and attribution details.

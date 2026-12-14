@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- License original keshOS project code under GPL-3.0-or-later while preserving the original ZenOS MIT license and all third-party licenses.
+
 ## 0.1-a8 — 2026-12-14
 
 Project cleanup and public source pre-release.
