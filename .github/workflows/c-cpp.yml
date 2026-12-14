@@ -1,0 +1,55 @@
+name: keshOS Cookie Build Check
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install dependencies for building...
+      run: |
+        sudo apt update
+        sudo apt install -y \
+          clang-20 lld-20 nasm xorriso \
+          meson ninja-build llvm-20 llvm-20-dev \
+          g++-14 libstdc++-14-dev \
+          build-essential python3 python3-pip \
+          python3-venv python3-numpy zip \
+          gperf flex bison pkg-config libpng-dev \
+          qemu-system-x86 qemu-utils dosfstools
+        printf '%s\n' /usr/lib/llvm-20/bin >> "$GITHUB_PATH"
+
+    - name: Creating disks...
+      run: make fat disks -j$(nproc) 2>&1
+
+    - name: Building mlibc...
+      run: make mlibc -j$(nproc) 2>&1
+
+    - name: Building the kernel...
+      run: make keshOS.iso -j$(nproc) 2>&1
+
+    - name: Building and initializing userland...
+      run: make init && make user
+
+    - name: Upload ISO
+      uses: actions/upload-artifact@v4
+      with:
+        name: keshOS.iso
+        path: keshOS.iso
+        if-no-files-found: error
+
+    - name: Zip full directory
+      run: zip -r keshOS.zip . -x "*.git*" ".github/*" "*.o" "mlibc-*/" "**/models/*" "*.part"
+
+    - name: Upload full folder with build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: keshOS.zip
+        path: keshOS.zip

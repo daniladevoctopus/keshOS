@@ -1,0 +1,40 @@
+# Third Party
+
+## Kernel Level:
+
+- [Limine](https://codeberg.org/Limine/Limine) — Bootloader
+- [Flanterm](https://codeberg.org/mintsuki/flanterm) — Early kernel terminal renderer
+- [FatFs](https://elm-chan.org/fsw/ff/) — FAT32 library by CHAN
+- [uACPI](https://github.com/uACPI/uACPI) — A portable and easy-to-integrate implementation of the Advanced Configuration and Power Interface (ACPI).
+- [lwIP](https://www.nongnu.org/lwip/) — Open-source TCP/IP stack designed for embedded systems
+
+## Userspace Level:
+
+### Libraries:
+
+- [mlibc](https://github.com/managarm/mlibc) — C standard library
+- [Pixman](https://gitlab.freedesktop.org/pixman/pixman) — Pixel manipulation library.
+- [Nuklear](https://github.com/Immediate-Mode-UI/Nuklear) — An Immediate-Mode UI library.
+- [FreeType](https://freetype.org/) — Font rendering library.
+- [STB](https://github.com/nothings/stb) — Single-file libraries.
+- [BearSSL](https://bearssl.org/) — Implementation of the SSL/TLS protocol
+
+### Fonts:
+
+- [Inter](https://rsms.me/inter) — Modern typeface family.
+- [JetBrains Mono NF](https://www.jetbrains.com/lp/mono/) — Clean monospace font.
+
+### Applications:
+
+- [Kilo](https://github.com/antirez/kilo) — A terminal text editor.
+- [Lua](https://www.lua.org/) — lightweight scripting language
+- [TinyCC](https://github.com/TinyCC/tinycc) — Tiny C Compiler
+- [NetSurf](https://www.netsurf-browser.org/) — A small, fast web browser.
+- [SmallerC](https://github.com/alexfru/SmallerC) — C to assembly compiler
+- [FIGlet](https://github.com/cmatsuoka/figlet) — Large ASCII text renderer
+- [BusyBox](https://busybox.net/) — The Swiss Army Knife of Embedded Linux
+- [DOOM](https://github.com/id-Software/DOOM), and the [generic platform layer](https://github.com/ozkl/doomgeneric) — 3D FPS action game.
+- [ClassiCube](https://classicube.net) — A clean-room remake of 2009 Minecraft Alpha.
+- [NqM](https://github.com/Rishies2010/NqM) — CPU Inference engine for LLMs
+- [mini-rv32ima](https://github.com/cnlohr/mini-rv32ima) — RISC-V Emulator in C (rv32ima/Zifencei+Zicsr) with CLINT and MMIO.- [minimp3](https://github.com/lieff/minimp3) — Minimalistic MP3 decoder (CC0), used by audioctl.
+- [dr_flac](https://github.com/mackron/dr_libs) — Single-file FLAC decoder (public domain / MIT-0), used by audioctl.

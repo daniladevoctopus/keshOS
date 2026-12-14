@@ -1,0 +1,731 @@
+/**
+ * 
+ * @file : /src/drv/disk/vfs.c
+ * @brief : Virtual filesystem layer - path resolution, mount management, file/dir operations.
+ * 
+ * This file is a part of the Zen (ZenOS)
+ * Operating System, and is released under
+ * the terms of the MIT Licensing : Read
+ * LICENSE at the root of the repository.
+ * 
+ * @copyright (c) 2026
+ * @author : Rishies2010
+ * 
+ */
+
+#include "vfs.h"
+#include "vfs_mount.h"
+#include "fatfs_ops.h"
+#include "devfs.h"
+#include "block.h"
+#include "../../libk/string.h"
+#include "../../libk/debug/log.h"
+#include "../../libk/core/fd.h"
+#include "../../libk/core/unix_sock.h"
+#include "../../libk/core/mem.h"
+#include "../../kernel/sched.h"
+
+static int drive_vol[BLOCK_DISK_COUNT];
+static char drive_path[BLOCK_DISK_COUNT][32];
+static uint8_t vol_used[FF_VOLUMES];
+
+int vfs_drive_vol(int d)
+{
+    return (d >= 0 && d < BLOCK_DISK_COUNT) ? drive_vol[d] : -1;
+}
+
+void vfs_drive_path(int d, char *out, size_t sz)
+{
+    if (sz == 0) return;
+    out[0] = '\0';
+    if (d < 0 || d >= BLOCK_DISK_COUNT || drive_vol[d] < 0) return;
+    strncpy(out, drive_path[d], sz - 1);
+    out[sz - 1] = '\0';
+}
+
+int vfs_attach_drive(int d)
+{
+    if (d < 0 || d >= BLOCK_DISK_COUNT || drive_vol[d] >= 0 || !block_exists(d))
+        return -1;
+
+    int vol = -1;
+    if (fat_is_initialized() && d == fat_get_drive()) {
+        if (vol_used[0]) return -1;
+        vol = 0;
+    } else {
+        for (int i = 1; i < FF_VOLUMES; i++) {
+            if (!vol_used[i]) { vol = i; break; }
+        }
+    }
+    if (vol < 0) return -1;
+
+    fat_map_volume(vol, (uint8_t)d);
+    if (vol > 0 && fat_mount_vol(vol) != FAT_OK) {
+        log("VFS: disk %d: no FAT filesystem, skipping", 3, 0, d);
+        return -1;
+    }
+
+    fatfs_data_t *fdata = fatfs_make_data(vol);
+    if (!fdata) {
+        if (vol > 0) fat_unmount_vol(vol);
+        return -1;
+    }
+
+    char mpath[32];
+    if (vol == 0)
+        strcpy(mpath, "/");
+    else
+        snprintf(mpath, sizeof(mpath), "/mnt/drv%d", vol);
+    if (vfs_mount(mpath, fatfs_get_ops(), fdata) != 0) {
+        kfree(fdata);
+        if (vol > 0) fat_unmount_vol(vol);
+        return -1;
+    }
+
+    vol_used[vol] = 1;
+    drive_vol[d] = vol;
+    strcpy(drive_path[d], mpath);
+    log("VFS: %s -> disk %d", 4, 0, mpath, d);
+    return vol;
+}
+
+int vfs_detach_drive(int d)
+{
+    if (d < 0 || d >= BLOCK_DISK_COUNT) return -1;
+    int vol = drive_vol[d];
+    if (vol < 0) return 0;
+    if (vol == 0) return -1;
+    if (vfs_umount(drive_path[d]) != 0) return -1;
+    fat_unmount_vol(vol);
+    vol_used[vol] = 0;
+    drive_vol[d] = -1;
+    drive_path[d][0] = '\0';
+    return 0;
+}
+
+int vfs_init(void)
+{
+    for (int d = 0; d < BLOCK_DISK_COUNT; ++d)
+        drive_vol[d] = -1;
+    vfs_mount_init();
+    devfs_init();
+
+    if (vfs_mount("/dev", devfs_get_ops(), NULL) != 0) {
+        log("VFS: failed to mount devfs", 3, 0);
+        return -1;
+    }
+    log("VFS: mounted devfs at /dev", 4, 0);
+
+    int mounted = 0;
+    for (int d = 0; d < BLOCK_DISK_COUNT; d++) {
+        if (vfs_attach_drive(d) >= 0)
+            mounted++;
+    }
+
+    log("VFS: %d FAT volume(s) mounted.", 4, 0, mounted);
+    return mounted;
+}
+
+static void normalize_path(const char *in, char *out, size_t outsz)
+{
+    char parts[32][256];
+    int  depth = 0;
+    int  abs   = (in[0] == '/');
+    char tmp[512];
+    strncpy(tmp, in, sizeof(tmp) - 1);
+    tmp[sizeof(tmp) - 1] = '\0';
+
+    char *tok = tmp;
+    while (*tok) {
+        while (*tok == '/') tok++;
+        if (!*tok) break;
+        char *end = tok;
+        while (*end && *end != '/') end++;
+        int len = (int)(end - tok);
+        if (len == 1 && tok[0] == '.') { tok = end; continue; }
+        if (len == 2 && tok[0] == '.' && tok[1] == '.') {
+            if (depth > 0) depth--;
+        } else if (len > 0 && len < 256 && depth < 32) {
+            memcpy(parts[depth], tok, len);
+            parts[depth][len] = '\0';
+            depth++;
+        }
+        tok = end;
+    }
+
+    size_t pos = 0;
+    if (abs && pos + 1 < outsz) out[pos++] = '/';
+    for (int i = 0; i < depth; i++) {
+        if (i > 0 && pos + 1 < outsz) out[pos++] = '/';
+        for (int j = 0; parts[i][j] && pos + 1 < outsz; j++)
+            out[pos++] = parts[i][j];
+    }
+    if (pos == 0 && pos + 1 < outsz) out[pos++] = '/';
+    out[pos] = '\0';
+}
+
+static const char *task_cwd(void)
+{
+    task_t *t = sched_current_task();
+    if (t && t->cwd[0]) return t->cwd;
+    return "/";
+}
+
+static void strip_legacy_root(char *path)
+{
+    static const char legacy[] = "/mnt/drv0";
+    size_t n = sizeof(legacy) - 1;
+    if (strncmp(path, legacy, n) != 0) return;
+    if (path[n] == '\0') {
+        path[0] = '/';
+        path[1] = '\0';
+    } else if (path[n] == '/') {
+        memmove(path, path + n, strlen(path + n) + 1);
+    }
+}
+
+static void resolve_path(const char *path, char *out, size_t outsz)
+{
+    char joined[512];
+    if (path[0] == '/')
+        strncpy(joined, path, sizeof(joined) - 1);
+    else
+        snprintf(joined, sizeof(joined), "%s/%s", task_cwd(), path);
+    joined[sizeof(joined) - 1] = '\0';
+    normalize_path(joined, out, outsz);
+    strip_legacy_root(out);
+}
+
+int vfs_account_path_allowed(const char *path, int write)
+{
+    task_t *task = sched_current_task();
+    if (!task || !task->uid || !task->account_home[0] || !path || !*path)
+        return 0;
+
+    for (const char *p = path; *p; ++p)
+    {
+        unsigned char c = (unsigned char)*p;
+        if (c < 32 || c > 126 || c == '\\' || c == ':' || c == '~')
+            return 0;
+        if (c == ' ' && (!p[1] || p[1] == '/'))
+            return 0;
+        if (c == '.' && (!p[1] || p[1] == '/'))
+        {
+            const char *component = p;
+            while (component > path && component[-1] != '/')
+                --component;
+            if (p - component > 1 || (p != component && component[0] != '.'))
+                return 0;
+        }
+    }
+
+    char resolved[512];
+    resolve_path(path, resolved, sizeof(resolved));
+    size_t length = strlen(task->account_home);
+    if (!strncmp(resolved, task->account_home, length) &&
+        (resolved[length] == '/' || (!write && !resolved[length])))
+        return 1;
+    if (write)
+        return 0;
+    if (!strcmp(resolved, "/lib/harp/wallpaper.png"))
+        return 1;
+
+    static const char *const package_metadata[] = {
+        "/etc/kpm.conf", "/etc/kpm/repo.pub", "/var/lib/kpm/index", "/var/lib/kpm/state"
+    };
+    for (size_t i = 0; i < sizeof(package_metadata) / sizeof(package_metadata[0]); ++i)
+        if (!strcmp(resolved, package_metadata[i]))
+            return 1;
+    static const char *const libraries[] = {"/bin", "/usr/lib", "/usr/share", "/lib/fonts", "/lib/harp/icons"};
+    for (size_t i = 0; i < sizeof(libraries) / sizeof(libraries[0]); ++i)
+    {
+        size_t prefix = strlen(libraries[i]);
+        if (!strncmp(resolved, libraries[i], prefix) &&
+            (resolved[prefix] == '/' || !resolved[prefix]))
+            return 1;
+    }
+    return 0;
+}
+
+int vfs_account_elf_path(const char *path, char *absolute, size_t capacity)
+{
+    task_t *task = sched_current_task();
+    if (!task || !absolute || !capacity || !vfs_account_path_allowed(path, 0))
+        return 0;
+    char resolved[512];
+    resolve_path(path, resolved, sizeof(resolved));
+    size_t home = strlen(task->account_home);
+    size_t length = strlen(resolved);
+    if (strncmp(resolved, task->account_home, home) || resolved[home] != '/' ||
+        length >= capacity)
+        return 0;
+
+    fd_entry_t file = {0};
+    if (vfs_open_entry(resolved, 0, &file))
+        return 0;
+    uint8_t magic[4];
+    uint32_t got = 0;
+    int valid = file.type == FD_FILE &&
+                !vfs_read_entry(&file, magic, sizeof(magic), &got) &&
+                got == sizeof(magic) && !memcmp(magic, "\177ELF", sizeof(magic));
+    vfs_close_entry(&file);
+    if (!valid)
+        return 0;
+    memcpy(absolute, resolved, length + 1);
+    return 1;
+}
+
+static int mount_component(const char *dir, const char *mpath, char *comp, size_t sz)
+{
+    size_t dlen = strlen(dir);
+    const char *after;
+    if (dlen == 1) {
+        if (mpath[0] != '/' || mpath[1] == '\0') return 0;
+        after = mpath + 1;
+    } else {
+        if (strncmp(mpath, dir, dlen) != 0 || mpath[dlen] != '/' || mpath[dlen + 1] == '\0') return 0;
+        after = mpath + dlen + 1;
+    }
+    size_t clen = 0;
+    while (after[clen] && after[clen] != '/') clen++;
+    if (clen == 0 || clen >= sz) return 0;
+    memcpy(comp, after, clen);
+    comp[clen] = '\0';
+    return 1;
+}
+
+static int child_exists_on_fs(const char *dir, const char *comp)
+{
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(dir, &rel);
+    if (!m || !m->ops->stat) return 0;
+    char p[512];
+    if (strcmp(rel, "/") == 0)
+        snprintf(p, sizeof(p), "/%s", comp);
+    else
+        snprintf(p, sizeof(p), "%s/%s", rel, comp);
+    return m->ops->stat(m->fs_data, p) == 0;
+}
+
+static int virt_child_next(const char *dir, int *cursor, char *comp, size_t sz)
+{
+    int n = vfs_mount_count();
+    while (*cursor < n) {
+        int idx = (*cursor)++;
+        vfs_mount_t *m = vfs_mount_get(idx);
+        if (!m || !mount_component(dir, m->path, comp, sz)) continue;
+        int dup = 0;
+        for (int j = 0; j < idx; j++) {
+            vfs_mount_t *p = vfs_mount_get(j);
+            char pc[256];
+            if (p && mount_component(dir, p->path, pc, sizeof(pc)) && strcmp(pc, comp) == 0) {
+                dup = 1;
+                break;
+            }
+        }
+        if (dup) continue;
+        if (child_exists_on_fs(dir, comp)) continue;
+        return 1;
+    }
+    return 0;
+}
+
+static void append_virtual_entries(const char *dir, char *buf, size_t buf_size)
+{
+    size_t pos = strlen(buf);
+    int cursor = 0;
+    char comp[256];
+    while (virt_child_next(dir, &cursor, comp, sizeof(comp))) {
+        const char *pre = "[DIR]  ";
+        if (pos + strlen(pre) + strlen(comp) + 2 >= buf_size) break;
+        for (int j = 0; pre[j]; j++) buf[pos++] = pre[j];
+        for (int j = 0; comp[j]; j++) buf[pos++] = comp[j];
+        buf[pos++] = '\n';
+    }
+    if (strcmp(dir, "/") == 0) {
+        char sock_paths[UNIX_SOCK_MAX][UNIX_PATH_MAX];
+        uint32_t sock_count = unix_sock_list_paths(sock_paths, UNIX_SOCK_MAX);
+        for (uint32_t i = 0; i < sock_count; i++) {
+            const char *name = sock_paths[i][0] == '/' ? sock_paths[i] + 1 : sock_paths[i];
+            const char *pre = "[SOCK] ";
+            if (pos + strlen(pre) + strlen(name) + 2 >= buf_size) break;
+            for (int j = 0; pre[j]; j++) buf[pos++] = pre[j];
+            for (int j = 0; name[j]; j++) buf[pos++] = name[j];
+            buf[pos++] = '\n';
+        }
+    }
+    buf[pos] = '\0';
+}
+
+static int is_parent_of_mount(const char *path)
+{
+    int n = vfs_mount_count();
+    for (int i = 0; i < n; i++) {
+        vfs_mount_t *m = vfs_mount_get(i);
+        if (!m) continue;
+        size_t plen = strlen(path);
+        if (plen == 1 && path[0] == '/') return 1;
+        if (strncmp(m->path, path, plen) == 0 && m->path[plen] == '/')
+            return 1;
+    }
+    return 0;
+}
+
+static uint32_t path_ino(const char *p)
+{
+    uint32_t h = 2166136261u;
+    while (*p) {
+        h ^= (uint8_t)*p++;
+        h *= 16777619u;
+    }
+    return h ? h : 1;
+}
+
+static uint32_t mount_devid(vfs_mount_t *m)
+{
+    int n = vfs_mount_count();
+    for (int i = 0; i < n; i++)
+        if (vfs_mount_get(i) == m) return (uint32_t)(i + 1);
+    return 0;
+}
+
+int vfs_open_entry(const char *path, int write, fd_entry_t *out)
+{
+    if (!path || !out) return -1;
+    char rpath[512];
+    resolve_path(path, rpath, sizeof(rpath));
+
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(rpath, &rel);
+    if (!m) return -1;
+    int r = m->ops->open(m->fs_data, rel, write, out);
+    if (r == 0 && out->type == FD_FILE && out->file) {
+        out->file->ino = path_ino(rpath);
+        out->file->devid = mount_devid(m);
+    }
+    return r;
+}
+
+int vfs_read_entry(fd_entry_t *e, void *buf, uint32_t size, uint32_t *bytes_read)
+{
+    if (!e || !e->used) return -1;
+    if (e->type == FD_DEV) {
+        struct dev_entry *d = e->dev_ops;
+        if (!d || !d->read) { if (bytes_read) *bytes_read = 0; return 0; }
+        return d->read(buf, size, bytes_read);
+    }
+    return fat_read_entry(e, buf, size, bytes_read);
+}
+
+int vfs_write_entry(fd_entry_t *e, const void *buf, uint32_t size)
+{
+    if (!e || !e->used) return -1;
+    if (e->type == FD_DEV) {
+        struct dev_entry *d = e->dev_ops;
+        if (!d || !d->write) return 0;
+        return d->write(buf, size);
+    }
+    return fat_write_entry(e, buf, size);
+}
+
+int vfs_close_entry(fd_entry_t *e)
+{
+    if (!e || !e->used) return -1;
+    if (e->type == FD_DEV) { e->used = 0; return 0; }
+    return fat_close_entry(e);
+}
+
+int vfs_lseek_entry(fd_entry_t *e, int32_t offset, int whence)
+{
+    if (!e || !e->used) return -1;
+    if (e->type == FD_DEV) return 0;
+    return fat_lseek_entry(e, offset, whence);
+}
+
+uint32_t vfs_size_entry(fd_entry_t *e)
+{
+    if (!e || !e->used) return 0;
+    if (e->type == FD_DEV) return 0;
+    return fat_size_entry(e);
+}
+
+int64_t vfs_mtime_entry(fd_entry_t *e)
+{
+    if (!e || !e->used || e->type != FD_FILE) return 0;
+    return fat_mtime_entry(e);
+}
+
+int vfs_truncate_entry(fd_entry_t *e, uint32_t size)
+{
+    if (!e || !e->used || e->type != FD_FILE) return -1;
+    return fat_truncate_entry(e, size);
+}
+
+int vfs_sync_entry(fd_entry_t *e)
+{
+    if (!e || !e->used || e->type != FD_FILE) return -1;
+    return fat_sync_entry(e);
+}
+
+int vfs_opendir_entry(const char *path, fd_entry_t *out)
+{
+    if (!path || !out) return -1;
+    char rpath[512];
+    resolve_path(path, rpath, sizeof(rpath));
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(rpath, &rel);
+    if (m && m->ops->opendir && m->ops->opendir(m->fs_data, rel, out) == 0) {
+        if (out->type == FD_DIR && out->dir) {
+            out->dir->vcursor = 0;
+            out->dir->ino = path_ino(rpath);
+            out->dir->devid = mount_devid(m);
+            strncpy(out->dir->vpath, rpath, sizeof(out->dir->vpath) - 1);
+            out->dir->vpath[sizeof(out->dir->vpath) - 1] = '\0';
+        }
+        return 0;
+    }
+    if (!is_parent_of_mount(rpath)) return -1;
+
+    fd_dir_t *dir = (fd_dir_t *)kmalloc(sizeof(fd_dir_t));
+    if (!dir) return -1;
+    memset(dir, 0, sizeof(*dir));
+    dir->virt_only = 1;
+    dir->first_read = 1;
+    dir->refcount = 1;
+    dir->ino = path_ino(rpath);
+    strncpy(dir->vpath, rpath, sizeof(dir->vpath) - 1);
+    out->type = FD_DIR;
+    out->used = 1;
+    out->dir = dir;
+    return 0;
+}
+
+int vfs_readdir_entry(fd_entry_t *e, char *name_out, int *is_dir_out)
+{
+    if (!e || !e->used || e->type != FD_DIR || !e->dir) return -1;
+    fd_dir_t *d = e->dir;
+    if (d->vnext) {
+        int r = d->vnext(d, name_out, is_dir_out);
+        if (r != 0) return r;
+    } else if (!d->virt_only) {
+        int r = fat_readdir_entry(e, name_out, is_dir_out);
+        if (r != 0) return r;
+    }
+    char comp[256];
+    if (!virt_child_next(d->vpath, &d->vcursor, comp, sizeof(comp))) return 0;
+    if (name_out) {
+        strncpy(name_out, comp, 255);
+        name_out[255] = '\0';
+    }
+    if (is_dir_out) *is_dir_out = 1;
+    return 1;
+}
+int vfs_closedir_entry(fd_entry_t *e)                                  { return fat_closedir_entry(e); }
+
+int vfs_chdir(const char *path)
+{
+    if (!path) return -1;
+    char rpath[512];
+    resolve_path(path, rpath, sizeof(rpath));
+
+    if (is_parent_of_mount(rpath)) {
+        task_t *t = sched_current_task();
+        if (t) { strncpy(t->cwd, rpath, sizeof(t->cwd) - 1); t->cwd[sizeof(t->cwd)-1] = '\0'; }
+        return 0;
+    }
+
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(rpath, &rel);
+    if (!m || !m->ops->stat) return -1;
+    if (m->ops->stat(m->fs_data, rel) != 0) return -1;
+
+    task_t *t = sched_current_task();
+    if (t) { strncpy(t->cwd, rpath, sizeof(t->cwd) - 1); t->cwd[sizeof(t->cwd)-1] = '\0'; }
+    return 0;
+}
+
+void vfs_getcwd(char *buf, size_t size)
+{
+    if (!buf || size == 0) return;
+    const char *cwd = task_cwd();
+    strncpy(buf, cwd, size - 1);
+    buf[size - 1] = '\0';
+}
+
+int vfs_list(char *buf, size_t buf_size)
+{
+    if (!buf || buf_size == 0) return -1;
+
+    const char *cwd = task_cwd();
+    char rpath[512];
+    normalize_path(cwd, rpath, sizeof(rpath));
+
+    if (is_parent_of_mount(rpath) && vfs_mount_find(rpath, NULL) == NULL) {
+        size_t pos = 0;
+        const char *hdr = "Directory: ";
+        for (int i = 0; hdr[i] && pos + 1 < buf_size; i++) buf[pos++] = hdr[i];
+        for (int i = 0; rpath[i] && pos + 1 < buf_size; i++) buf[pos++] = rpath[i];
+        if (pos + 1 < buf_size) buf[pos++] = '\n';
+
+        int n = vfs_mount_count();
+        for (int i = 0; i < n && pos + 64 < buf_size; i++) {
+            vfs_mount_t *m = vfs_mount_get(i);
+            if (!m) continue;
+            size_t rlen = strlen(rpath);
+            if (strncmp(m->path, rpath, rlen) != 0) continue;
+           
+            const char *after = m->path + rlen;
+            if (rlen > 1) {
+                if (after[0] != '/') continue;
+                after++;
+            }
+           
+            char component[256];
+            const char *slash = strchr(after, '/');
+            if (slash) {
+                size_t clen = (size_t)(slash - after);
+                if (clen == 0 || clen >= sizeof(component)) continue;
+                memcpy(component, after, clen);
+                component[clen] = '\0';
+               
+                int dup = 0;
+                for (int j = 0; j < i; j++) {
+                    vfs_mount_t *prev = vfs_mount_get(j);
+                    if (!prev) continue;
+                    const char *pa = prev->path + rlen;
+                    if (rlen > 1) { if (pa[0] != '/') continue; pa++; }
+                    if (strncmp(pa, component, clen) == 0 &&
+                        (pa[clen] == '/' || pa[clen] == '\0')) { dup = 1; break; }
+                }
+                if (dup) continue;
+            } else {
+                strncpy(component, after, sizeof(component) - 1);
+                component[sizeof(component) - 1] = '\0';
+            }
+            const char *pre = "[DIR]  ";
+            for (int j = 0; pre[j] && pos + 1 < buf_size; j++) buf[pos++] = pre[j];
+            for (int j = 0; component[j] && pos + 1 < buf_size; j++) buf[pos++] = component[j];
+            if (pos + 1 < buf_size) buf[pos++] = '\n';
+        }
+        if (strcmp(rpath, "/") == 0) {
+            char sock_paths[UNIX_SOCK_MAX][UNIX_PATH_MAX];
+            uint32_t sock_count = unix_sock_list_paths(sock_paths, UNIX_SOCK_MAX);
+            for (uint32_t i = 0; i < sock_count && pos + 64 < buf_size; i++) {
+                const char *name = sock_paths[i][0] == '/' ? sock_paths[i] + 1 : sock_paths[i];
+                const char *pre = "[SOCK] ";
+                for (int j = 0; pre[j] && pos + 1 < buf_size; j++) buf[pos++] = pre[j];
+                for (int j = 0; name[j] && pos + 1 < buf_size; j++) buf[pos++] = name[j];
+                if (pos + 1 < buf_size) buf[pos++] = '\n';
+            }
+        }
+        buf[pos] = '\0';
+        return 0;
+    }
+
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(rpath, &rel);
+    if (!m || !m->ops->readdir) return -1;
+    int r = m->ops->readdir(m->fs_data, rel, buf, buf_size);
+    if (r >= 0) append_virtual_entries(rpath, buf, buf_size);
+    return r;
+}
+
+int vfs_create(const char *path)
+{
+    char rpath[512]; resolve_path(path, rpath, sizeof(rpath));
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(rpath, &rel);
+    if (!m || !m->ops->create) return -1;
+    return m->ops->create(m->fs_data, rel);
+}
+
+int vfs_delete(const char *path)
+{
+    char rpath[512]; resolve_path(path, rpath, sizeof(rpath));
+    if (unix_sock_unlink_path(rpath) == 0)
+        return 0;
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(rpath, &rel);
+    if (!m || !m->ops->unlink) return -1;
+    return m->ops->unlink(m->fs_data, rel);
+}
+
+int vfs_rename(const char *old_path, const char *new_path)
+{
+    char old_rpath[512];
+    char new_rpath[512];
+    resolve_path(old_path, old_rpath, sizeof(old_rpath));
+    resolve_path(new_path, new_rpath, sizeof(new_rpath));
+    if (unix_sock_path_exists(old_rpath) || unix_sock_path_exists(new_rpath))
+        return -95;
+    const char *old_rel = NULL;
+    const char *new_rel = NULL;
+    vfs_mount_t *old_m = vfs_mount_find(old_rpath, &old_rel);
+    vfs_mount_t *new_m = vfs_mount_find(new_rpath, &new_rel);
+    if (!old_m || !new_m)
+        return -1;
+    if (old_m != new_m)
+        return -18;
+    if (!old_m->ops->rename)
+        return -95;
+    return old_m->ops->rename(old_m->fs_data, old_rel, new_rel);
+}
+
+int vfs_mkdir(const char *path)
+{
+    char rpath[512]; resolve_path(path, rpath, sizeof(rpath));
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(rpath, &rel);
+    if (!m || !m->ops->mkdir) return -1;
+    return m->ops->mkdir(m->fs_data, rel);
+}
+
+int vfs_rmdir(const char *path)
+{
+    char rpath[512]; resolve_path(path, rpath, sizeof(rpath));
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(rpath, &rel);
+    if (!m || !m->ops->rmdir) return -1;
+    return m->ops->rmdir(m->fs_data, rel);
+}
+
+int vfs_stat(const char *path)
+{
+    if (!path) return -1;
+    char rpath[512]; resolve_path(path, rpath, sizeof(rpath));
+    if (is_parent_of_mount(rpath)) return 0;
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(rpath, &rel);
+    if (!m || !m->ops->stat) return -1;
+    return m->ops->stat(m->fs_data, rel);
+}
+
+int vfs_statfs(const char *path, vfs_statfs_t *out)
+{
+    if (!path || !out) return -1;
+
+    char rpath[512];
+    resolve_path(path, rpath, sizeof(rpath));
+
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(rpath, &rel);
+    if (!m || !m->ops->statfs) return -1;
+    return m->ops->statfs(m->fs_data, rel, out);
+}
+
+int vfs_open(const char *path, int write)
+{
+    char rpath[512]; resolve_path(path, rpath, sizeof(rpath));
+    const char *rel = NULL;
+    vfs_mount_t *m = vfs_mount_find(rpath, &rel);
+    if (!m) return -1;
+    fd_entry_t tmp;
+    if (m->ops->open(m->fs_data, rel, write, &tmp) < 0) return -1;
+    vfs_close_entry(&tmp);
+    fatfs_data_t *fd = (fatfs_data_t *)m->fs_data;
+    return fat_open_vol(rel, write, fd ? fd->vol : 0);
+}
+
+int      vfs_read (int fd, void *buf, uint32_t size, uint32_t *br) { return fat_read(fd, buf, size, br); }
+int      vfs_close(int fd)                                          { return fat_close(fd); }
+uint32_t vfs_size (int fd)                                          { return fat_size(fd); }

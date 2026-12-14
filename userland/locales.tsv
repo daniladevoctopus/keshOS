@@ -1,0 +1,378 @@
+# keshOS — Cookie
+# ──────────────────────────────────────────────
+# Author: Danila_Dev13
+# Email: dansensey13@gmail.com
+# Contact: daniladev13@gmail.com
+#
+# Copyright (c) 2026 SneakDeak Technologies
+# ──────────────────────────────────────────────
+
+Language	Мова	Язык
+Interface language	Мова інтерфейсу	Язык интерфейса
+Could not save the language preference.	Не вдалося зберегти мову.	Не удалось сохранить язык.
+Reopen running apps to apply the language. Press Ctrl+Alt+Space to change the keyboard layout.	Для зміни мови відкрийте програми знову. Розкладка перемикається через Ctrl+Alt+Space.	Для смены языка откройте приложения заново. Раскладка переключается через Ctrl+Alt+Space.
+Settings	Налаштування	Настройки
+About	Про систему	О системе
+About this system	Про систему	О системе
+Appearance	Вигляд	Оформление
+Taskbar	Панель завдань	Панель задач
+Startup apps	Автозапуск	Автозагрузка
+Accounts	Облікові записи	Учётные записи
+Power	Живлення	Питание
+Sound	Звук	Звук
+Network	Мережа	Сеть
+Device Manager	Диспетчер пристроїв	Диспетчер устройств
+Applications	Програми	Приложения
+No matching applications	Програми не знайдено	Приложения не найдены
+Search results	Результати пошуку	Результаты поиска
+All applications	Усі програми	Все приложения
+Type to search	Пошук програм	Поиск приложений
+SYSTEM	СИСТЕМА	СИСТЕМА
+POWER	ЖИВЛЕННЯ	ПИТАНИЕ
+Network online	Мережа підключена	Сеть подключена
+Network offline	Мережа відключена	Сеть отключена
+Lock	Заблокувати	Заблокировать
+Unlock	Розблокувати	Разблокировать
+Sign in	Увійти	Войти
+Sign out	Вийти	Выйти
+Switch user	Змінити користувача	Сменить пользователя
+Shut down	Вимкнути	Выключить
+Shut Down	Вимкнути	Выключить
+Restart	Перезавантажити	Перезагрузить
+Reboot	Перезавантажити	Перезагрузить
+Confirm shut down	Підтвердити вимкнення	Подтвердить выключение
+Confirm restart	Підтвердити перезапуск	Подтвердить перезапуск
+Unpin from taskbar	Відкріпити від панелі	Открепить от панели
+Pin to taskbar	Закріпити на панелі	Закрепить на панели
+Console	Консоль	Консоль
+Shelf	Файли	Файлы
+Ink	Малювання	Рисование
+Typer	Текстовий редактор	Текстовый редактор
+Glance	Перегляд зображень	Просмотр изображений
+Calculator	Калькулятор	Калькулятор
+System Info	Відомості про систему	Сведения о системе
+Task Manager	Диспетчер завдань	Диспетчер задач
+Notification Center	Центр сповіщень	Центр уведомлений
+Package Manager	Менеджер пакунків	Менеджер пакетов
+Audio Player	Аудіопрогравач	Аудиоплеер
+Clock	Годинник	Часы
+Local sign-in	Локальний вхід	Локальный вход
+Create your account	Створіть обліковий запис	Создайте учётную запись
+First local administrator	Перший локальний адміністратор	Первый локальный администратор
+Username	Ім’я користувача	Имя пользователя
+User name	Ім’я користувача	Имя пользователя
+Password	Пароль	Пароль
+New password	Новий пароль	Новый пароль
+Confirm password	Підтвердьте пароль	Подтвердите пароль
+Create account	Створити обліковий запис	Создать учётную запись
+Session locked	Сеанс заблоковано	Сеанс заблокирован
+%s  (%d of %u)	%s  (%d з %u)	%s  (%d из %u)
+Administrator	Адміністратор	Администратор
+Standard user	Звичайний користувач	Обычный пользователь
+Administrator authorization	Авторизація адміністратора	Авторизация администратора
+Administrator password	Пароль адміністратора	Пароль администратора
+Package operation authorized	Операцію з пакунками дозволено	Операция с пакетами разрешена
+Authorize	Дозволити	Разрешить
+Refresh signed repository	Оновити підписаний репозиторій	Обновить подписанный репозиторий
+Install package	Установити пакунок	Установить пакет
+Update packages	Оновити пакунки	Обновить пакеты
+Remove package	Видалити пакунок	Удалить пакет
+Manage local accounts	Керувати обліковими записами	Управление учётными записями
+Add user	Додати користувача	Добавить пользователя
+Add a standard user	Додати звичайного користувача	Добавить обычного пользователя
+Remove user	Видалити користувача	Удалить пользователя
+Remove this account?	Видалити цей обліковий запис?	Удалить эту учётную запись?
+Change account type	Змінити тип облікового запису	Изменить тип учётной записи
+Change this account type?	Змінити тип цього облікового запису?	Изменить тип этой учётной записи?
+Change display name	Змінити відображуване ім’я	Изменить отображаемое имя
+Display name	Відображуване ім’я	Отображаемое имя
+Change password	Змінити пароль	Изменить пароль
+Reset avatar	Скинути аватар	Сбросить аватар
+Reset to the default avatar?	Відновити типовий аватар?	Восстановить стандартный аватар?
+Import PNG avatar	Імпортувати PNG-аватар	Импортировать PNG-аватар
+Import a PNG avatar	Імпортувати PNG-аватар	Импортировать PNG-аватар
+PNG path in your home folder	Шлях до PNG в домашній теці	Путь к PNG в домашней папке
+Apply change	Застосувати зміну	Применить изменение
+Account service unavailable.	Служба облікових записів недоступна.	Служба учётных записей недоступна.
+The locked account is unavailable.	Заблокований обліковий запис недоступний.	Заблокированная учётная запись недоступна.
+The passwords do not match.	Паролі не збігаються.	Пароли не совпадают.
+Incorrect name or password.	Неправильне ім’я або пароль.	Неверное имя или пароль.
+Account changes saved.	Зміни збережено.	Изменения сохранены.
+Account created. Sign in with your password.	Обліковий запис створено. Увійдіть зі своїм паролем.	Учётная запись создана. Войдите со своим паролем.
+Use at least 12 characters for the password.	Пароль має містити щонайменше 12 символів.	Пароль должен содержать не менее 12 символов.
+Create and manage local users, passwords and account types.	Керуйте локальними користувачами, паролями й типами записів.	Управляйте локальными пользователями, паролями и типами записей.
+Desktop wallpaper	Шпалери стільниці	Обои рабочего стола
+Choose an image file or restore the Cookie wallpaper.	Виберіть зображення або відновіть шпалери Cookie.	Выберите изображение или восстановите обои Cookie.
+Choose a readable PNG in your home folder.	Виберіть доступний PNG у домашній теці.	Выберите доступный PNG в домашней папке.
+Wallpaper saved for this account.	Шпалери для цього запису збережено.	Обои для этой учётной записи сохранены.
+Failed to save wallpaper config.	Не вдалося зберегти шпалери.	Не удалось сохранить обои.
+Wallpaper path is too long.	Шлях до шпалер надто довгий.	Путь к обоям слишком длинный.
+Path	Шлях	Путь
+Preview	Попередній перегляд	Предпросмотр
+Preview updated.	Попередній перегляд оновлено.	Предпросмотр обновлён.
+Apply	Застосувати	Применить
+Applied.	Застосовано.	Применено.
+Restore default	Відновити типові	Восстановить стандартные
+No preview available for this path.	Попередній перегляд для цього шляху недоступний.	Предпросмотр для этого пути недоступен.
+Couldn't read image - check the path.	Не вдалося прочитати зображення. Перевірте шлях.	Не удалось прочитать изображение. Проверьте путь.
+Taskbar shortcuts	Ярлики панелі завдань	Ярлыки панели задач
+Taskbar shortcuts are unavailable.	Ярлики панелі завдань недоступні.	Ярлыки панели задач недоступны.
+Right-click an app in the launcher, or its icon on the taskbar, to pin or unpin it.  	Клацніть правою кнопкою програму або її значок, щоб закріпити чи відкріпити її. 	Щёлкните правой кнопкой приложение или значок, чтобы закрепить или открепить его. 
+Use Pin for the taskbar. Enter an icon name, or - for a text tile.	Позначте «Закріпити». Уведіть назву значка або дефіс для тексту.	Отметьте «Закрепить». Введите имя значка или дефис для текста.
+No shortcuts configured.	Ярлики не налаштовано.	Ярлыки не настроены.
+Pin	Закріпити	Закрепить
+Args	Аргументи	Аргументы
+Name	Назва	Имя
+Icon	Значок	Значок
++ Add App	+ Додати програму	+ Добавить приложение
++ Add Entry	+ Додати запис	+ Добавить запись
+Apply shortcuts	Застосувати ярлики	Применить ярлыки
+Startup Applications (/sys/init.run)	Автозапуск (/sys/init.run)	Автозагрузка (/sys/init.run)
+Order matters. Unchecked entries are saved disabled.	Порядок важливий. Записи без позначки вимкнено.	Порядок важен. Элементы без отметки отключены.
+No init.run found yet.	Файл init.run ще не знайдено.	Файл init.run ещё не найден.
+Saved. Applies on reboot.	Збережено. Набуде чинності після перезапуску.	Сохранено. Вступит в силу после перезагрузки.
+Save failed.	Не вдалося зберегти.	Не удалось сохранить.
+Loaded %d entries.	Завантажено записів: %d.	Загружено записей: %d.
+Loaded %d app(s).	Завантажено програм: %d.	Загружено приложений: %d.
+Storage	Накопичувачі	Накопители
+PCI devices	Пристрої PCI	Устройства PCI
+Firmware display modes	Режими дисплея прошивки	Режимы дисплея прошивки
+%u logical CPUs	Логічних процесорів: %u	Логических процессоров: %u
+%u controller(s), %u storage device(s)	Контролерів: %u, накопичувачів: %u	Контроллеров: %u, накопителей: %u
+Lease active	Оренда активна	Аренда активна
+Output device	Пристрій виводу	Устройство вывода
+No sound output available.	Немає пристрою виводу звуку.	Нет устройства вывода звука.
+Volume  %u%%	Гучність  %u%%	Громкость  %u%%
+Play test sound	Відтворити тестовий звук	Воспроизвести тестовый звук
+Confirm	Підтвердити	Подтвердить
+Version 	Версія 	Версия 
+A lightweight desktop OS with native apps and a POSIX shell.	Легка настільна ОС із нативними програмами й оболонкою POSIX.	Лёгкая настольная ОС с нативными приложениями и оболочкой POSIX.
+License & credits	Ліцензія й авторство	Лицензия и авторство
+ZenOS and Harp by Rishies2010. Distributed under the MIT License.	ZenOS і Harp створив Rishies2010. Поширюється за ліцензією MIT.	ZenOS и Harp созданы Rishies2010. Распространяется по лицензии MIT.
+System details	Відомості про систему	Сведения о системе
+CPU busy	Навантаження ЦП	Загрузка ЦП
+System	Система	Система
+Host name	Ім’я вузла	Имя узла
+Developer	Розробник	Разработчик
+Organization	Організація	Организация
+Build	Збірка	Сборка
+Machine	Архітектура	Архитектура
+Display	Дисплей	Дисплей
+Back	Назад	Назад
+Done	Готово	Готово
+Cancel	Скасувати	Отмена
+Save	Зберегти	Сохранить
+Saved.	Збережено.	Сохранено.
+Open	Відкрити	Открыть
+Close	Закрити	Закрыть
+New	Новий	Новый
+Load	Відкрити	Открыть
+Clear	Очистити	Очистить
+Search	Пошук	Поиск
+Go	Перейти	Перейти
+Refresh	Оновити	Обновить
+Home	Домівка	Домой
+Up	Вгору	Вверх
+Folder	Тека	Папка
+File	Файл	Файл
+Select all	Вибрати все	Выбрать всё
+Copy	Копіювати	Копировать
+Cut	Вирізати	Вырезать
+Copied	Скопійовано	Скопировано
+Paste	Вставити	Вставить
+Duplicate	Дублювати	Дублировать
+Rename	Перейменувати	Переименовать
+Open Trash	Відкрити кошик	Открыть корзину
+Trash	Кошик	Корзина
+Move to Trash	Перемістити в кошик	Переместить в корзину
+Moved to Trash	Переміщено в кошик	Перемещено в корзину
+Delete	Видалити	Удалить
+Deleted	Видалено	Удалено
+Delete forever	Видалити назавжди	Удалить навсегда
+Restore	Відновити	Восстановить
+Properties	Властивості	Свойства
+New file	Новий файл	Новый файл
+New folder	Нова тека	Новая папка
+New shortcut	Новий ярлик	Новый ярлык
+Hide dotfiles	Сховати приховані	Скрыть скрытые
+Show hidden	Показати приховані	Показать скрытые
+Choose	Вибрати	Выбрать
+Nothing here	Тут порожньо	Здесь пусто
+Cannot open %s	Не вдалося відкрити %s	Не удалось открыть %s
+Could not open %s	Не вдалося відкрити %s	Не удалось открыть %s
+Could not launch %s	Не вдалося запустити %s	Не удалось запустить %s
+Opened %s	Відкрито %s	Открыто %s
+%s already exists	%s уже існує	%s уже существует
+Trash is unavailable	Кошик недоступний	Корзина недоступна
+Could not open Trash	Не вдалося відкрити кошик	Не удалось открыть корзину
+Enter a valid file name	Уведіть дійсну назву файлу	Введите допустимое имя файла
+That name cannot be used	Цю назву не можна використати	Это имя использовать нельзя
+Select a file first	Спочатку виберіть файл	Сначала выберите файл
+Select exactly one item	Виберіть один об’єкт	Выберите один объект
+Select a file with an extension	Виберіть файл із розширенням	Выберите файл с расширением
+Invalid name	Неприпустима назва	Недопустимое имя
+Operation failed	Не вдалося виконати дію	Операция не выполнена
+Use an absolute path	Уведіть абсолютний шлях	Введите абсолютный путь
+Open file	Відкрити файл	Открыть файл
+Save file	Зберегти файл	Сохранить файл
+Choose folder	Вибрати теку	Выбрать папку
+Message	Повідомлення	Сообщение
+Input	Введення	Ввод
+Enter a file path.	Уведіть шлях до файлу.	Введите путь к файлу.
+This is a binary file.	Це двійковий файл.	Это двоичный файл.
+Could not open this file.	Не вдалося відкрити файл.	Не удалось открыть файл.
+Could not read this file.	Не вдалося прочитати файл.	Не удалось прочитать файл.
+Loaded.	Завантажено.	Загружено.
+New document.	Новий документ.	Новый документ.
+New file.	Новий файл.	Новый файл.
+Path is too long.	Шлях надто довгий.	Путь слишком длинный.
+Unsaved changes	Незбережені зміни	Несохранённые изменения
+Keep editing	Продовжити редагування	Продолжить редактирование
+Discard changes	Відкинути зміни	Отменить изменения
+Save failed. Check the path and any .bak file.	Не вдалося зберегти. Перевірте шлях і файл .bak.	Не удалось сохранить. Проверьте путь и файл .bak.
+Process	Процес	Процесс
+Process information unavailable	Відомості про процеси недоступні	Сведения о процессах недоступны
+CPU	ЦП	ЦП
+RAM	Пам’ять	Память
+Previous	Назад	Назад
+Next	Далі	Далее
+End process	Завершити процес	Завершить процесс
+Recent notifications	Останні сповіщення	Последние уведомления
+Clear all	Очистити все	Очистить всё
+You're all caught up.	Нових сповіщень немає.	Новых уведомлений нет.
+This session is unavailable.	Цей сеанс недоступний.	Этот сеанс недоступен.
+Audio file	Аудіофайл	Аудиофайл
+Play	Відтворити	Воспроизвести
+Stop	Зупинити	Остановить
+Refresh list	Оновити список	Обновить список
+Sync repository	Синхронізувати репозиторій	Синхронизировать репозиторий
+Filter by package name or description	Пошук за назвою або описом пакунка	Поиск по имени или описанию пакета
+No matching packages.	Пакунків не знайдено.	Пакеты не найдены.
+Select a package to see its actions.	Виберіть пакунок для перегляду дій.	Выберите пакет для просмотра действий.
+Install	Установити	Установить
+Update	Оновити	Обновить
+Update all	Оновити все	Обновить всё
+Confirm removal	Підтвердити видалення	Подтвердить удаление
+Remove	Видалити	Удалить
+Remove %s? Select Confirm removal to continue.	Видалити %s? Підтвердьте видалення.	Удалить %s? Подтвердите удаление.
+%d packages listed.	Пакунків у списку: %d.	Пакетов в списке: %d.
+Could not create an output pipe.	Не вдалося створити канал виводу.	Не удалось создать канал вывода.
+Could not start kpm.	Не вдалося запустити kpm.	Не удалось запустить kpm.
+Disk Installer	Установник системи	Установщик системы
+Disks:	Диски:	Диски:
+Install media: /dev/sr%d	Інсталяційний носій: /dev/sr%d	Установочный носитель: /dev/sr%d
+No usable target disk found.	Придатного цільового диска не знайдено.	Подходящий целевой диск не найден.
+Target disk number: 	Номер цільового диска: 	Номер целевого диска: 
+Invalid selection.	Неприпустимий вибір.	Недопустимый выбор.
+Partition table  1) MBR  2) GPT : 	Таблиця розділів  1) MBR  2) GPT : 	Таблица разделов  1) MBR  2) GPT : 
+Type YES to continue: 	Для продовження введіть YES: 	Для продолжения введите YES: 
+Aborted.	Скасовано.	Отменено.
+ALL DATA ON THIS DISK WILL BE ERASED.	УСІ ДАНІ НА ЦЬОМУ ДИСКУ БУДЕ СТЕРТО.	ВСЕ ДАННЫЕ НА ЭТОМ ДИСКЕ БУДУТ УДАЛЕНЫ.
+Install %s to hd%d (%llu MB, %s)?	Установити %s на hd%d (%llu МБ, %s)?	Установить %s на hd%d (%llu МБ, %s)?
+%s successfully installed on hd%d.	%s успішно встановлено на hd%d.	%s успешно установлена на hd%d.
+Remove the install media, set the disk as first boot device, and reboot.	Вийміть інсталяційний носій, виберіть диск для завантаження і перезавантажтеся.	Извлеките установочный носитель, выберите диск для загрузки и перезагрузитесь.
+No install media found. Boot from the ISO and run install_keshos again.	Інсталяційного носія немає. Завантажтеся з ISO й запустіть install_keshos знову.	Установочный носитель не найден. Загрузитесь с ISO и снова запустите install_keshos.
+  (boot disk, cannot be chosen)	  (завантажувальний диск, вибір недоступний)	  (загрузочный диск, выбор недоступен)
+  (too small, minimum 512 MB)	  (замалий, мінімум 512 МБ)	  (слишком мал, минимум 512 МБ)
+  (mounted at %s)	  (змонтовано в %s)	  (смонтирован в %s)
+FAILED: %s	ПОМИЛКА: %s	ОШИБКА: %s
+The target disk may be in an inconsistent state.	Цільовий диск може бути в неузгодженому стані.	Целевой диск может быть в несогласованном состоянии.
+Wiping old boot area	Очищення старої області завантаження	Очистка старой загрузочной области
+Writing GPT	Запис GPT	Запись GPT
+Writing MBR	Запис MBR	Запись MBR
+Creating EFI system partition	Створення системного розділу EFI	Создание системного раздела EFI
+Installing boot files from CD	Установлення завантажувальних файлів із CD	Установка загрузочных файлов с CD
+Creating system partition	Створення системного розділу	Создание системного раздела
+Copying system files	Копіювання системних файлів	Копирование системных файлов
+Finalizing filesystem	Завершення роботи з файловою системою	Завершение работы с файловой системой
+Installing Limine bootloader (BIOS)	Установлення завантажувача Limine (BIOS)	Установка загрузчика Limine (BIOS)
+cannot open target disk	не вдалося відкрити цільовий диск	не удалось открыть целевой диск
+cannot unmount target disk	не вдалося демонтувати цільовий диск	не удалось размонтировать целевой диск
+disk write error	помилка запису на диск	ошибка записи на диск
+cannot write GPT	не вдалося записати GPT	не удалось записать GPT
+cannot write sector 0	не вдалося записати сектор 0	не удалось записать сектор 0
+cannot copy boot files	не вдалося скопіювати файли завантаження	не удалось скопировать загрузочные файлы
+cannot install Limine	не вдалося встановити Limine	не удалось установить Limine
+mkfs failed	не вдалося створити файлову систему	не удалось создать файловую систему
+mount failed	не вдалося змонтувати	не удалось смонтировать
+ESP mkfs failed	не вдалося відформатувати розділ EFI	не удалось отформатировать раздел EFI
+ESP mount failed	не вдалося змонтувати розділ EFI	не удалось смонтировать раздел EFI
+%lu files, %llu KB copied, %lu errors	Файлів: %lu, скопійовано %llu КБ, помилок: %lu	Файлов: %lu, скопировано %llu КБ, ошибок: %lu
+Monday	понеділок	понедельник
+Tuesday	вівторок	вторник
+Wednesday	середа	среда
+Thursday	четвер	четверг
+Friday	п’ятниця	пятница
+Saturday	субота	суббота
+Sunday	неділя	воскресенье
+January	січня	января
+February	лютого	февраля
+March	березня	марта
+April	квітня	апреля
+May	травня	мая
+June	червня	июня
+July	липня	июля
+August	серпня	августа
+September	вересня	сентября
+October	жовтня	октября
+November	листопада	ноября
+December	грудня	декабря
+Jan	січ	янв
+Feb	лют	фев
+Mar	бер	мар
+Apr	кві	апр
+Jun	чер	июн
+Jul	лип	июл
+Aug	сер	авг
+Sep	вер	сен
+Oct	жов	окт
+Nov	лис	ноя
+Dec	гру	дек
+
+Foundation	Основа	Основа
+Based on ZenOS	На основі ZenOS	На основе ZenOS
+CPUs	Процесори	Процессоры
+Memory	Пам’ять	Память
+Uptime	Час роботи	Время работы
+Processes	Процеси	Процессы
+Account processes	Процеси облікового запису	Процессы учётной записи
+Load average	Середнє навантаження	Средняя нагрузка
+Enabled	Увімкнено	Включено
+Unavailable	Недоступно	Недоступно
+No adapter	Немає адаптера	Нет адаптера
+Cable disconnected	Кабель від’єднано	Кабель отключён
+Connected	Підключено	Подключено
+Waiting for an address	Очікування адреси	Ожидание адреса
+Requesting lease	Запит оренди	Запрос аренды
+Inactive	Неактивно	Неактивно
+IP address	IP-адреса	IP-адрес
+Subnet mask	Маска підмережі	Маска подсети
+Default gateway	Типовий шлюз	Основной шлюз
+Mute output	Вимкнути звук	Отключить звук
+Play system sounds	Системні звуки	Системные звуки
+Shut down %s now?	Вимкнути %s зараз?	Выключить %s сейчас?
+Reboot %s now?	Перезавантажити %s зараз?	Перезагрузить %s сейчас?
+Small	Малий	Маленький
+Medium	Середній	Средний
+Large	Великий	Большой
+Delete permanently?	Видалити назавжди?	Удалить навсегда?
+Move to Trash?	Перемістити в кошик?	Переместить в корзину?
+Replace existing file?	Замінити наявний файл?	Заменить существующий файл?
+Set default app	Вибрати типову програму	Выбрать приложение по умолчанию
+Open with	Відкрити за допомогою	Открыть с помощью
+Places	Місця	Места
+Devices	Пристрої	Устройства
+Desktop	Стільниця	Рабочий стол
+%d items	Об’єктів: %d	Объектов: %d
+
+%d bytes%s	Байтів: %d%s	Байт: %d%s
+
+Sync the repository to see available packages.	Синхронізуйте репозиторій, щоб побачити доступні пакунки.	Синхронизируйте репозиторий, чтобы увидеть доступные пакеты.
+Loading packages...	Завантаження пакунків…	Загрузка пакетов…
+
+# ──────────────────────────────────────────────
+# End of file
+#
+# Developed by Danila_Dev13
+# SneakDeak Technologies, 2026
+# ──────────────────────────────────────────────
